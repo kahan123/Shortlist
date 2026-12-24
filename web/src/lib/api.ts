@@ -45,7 +45,7 @@ export function useLoad<T = any>(path: string | null) {
 /* ------------------------------------------------------------------ words and times */
 const TIME: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' };
 export const day = (d: string | Date) => new Date(d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
-export const time = (d: string | Date) => new Date(d).toLocaleTimeString('en-IN', TIME);
+export const time = (d: string | Date) => new Date(d).toLocaleTimeString('en-IN', TIME).replace(' ', '\u00a0');
 export const both = (d: string | Date) => `${day(d)}, ${time(d)}`;
 /** “in 3 days”, “in 2 hours”, “4 days ago”. */
 export function near(d: string | Date) {

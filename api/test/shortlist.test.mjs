@@ -110,8 +110,8 @@ test('the test: no answers in the paper, saved clicks, marked by the server, onc
   assert.equal((await student.get(`/attempts/${id}/result`)).body.ready, false, 'marks come when the test is over for everyone');
   await as('company');
   const r = (await student.get(`/drives/${d.id}/results`)).body;
-  assert.equal(r.people.length, 16);
-  assert.ok(r.people[0].score >= r.people[15].score);
+  assert.equal(r.people.length, 13);
+  assert.ok(r.people[0].score >= r.people[12].score);
 });
 test('moving a shortlist: everyone or nobody', async () => {
   const { student: p, as } = await college();
@@ -141,13 +141,15 @@ test('interview times: many press the same one, one gets it', async () => {
 test('one yes: the offer is taken, smaller applications end, and only once', async () => {
   const { student: p, as } = await college();
   const [o] = (await p.get('/offers')).body;
-  assert.deepEqual(o.ends.sort(), ['Nimbus Labs', 'Tarang Pay']);
+  assert.deepEqual(o.ends, ['Nimbus Labs']);
+  assert.deepEqual(o.stays, ['Tarang Pay'], 'almost twice the pay stays open');
   const two = await Promise.all([p.post(`/offers/${o.id}/answer`, { accept: true }), p.post(`/offers/${o.id}/answer`, { accept: false })]);
   assert.deepEqual(two.map((t) => t.status).sort(), [201, 400], 'two answers at once: the first one counts');
   const mine = (await p.get('/applications')).body;
   const stage = Object.fromEntries(mine.map((a) => [a.company, a.stage]));
   if (stage.Quillstack === 'hired') {
     assert.equal(stage['Nimbus Labs'], 'withdrawn');
+    assert.equal(stage['Tarang Pay'], 'interview');
     const blue = (await p.get('/drives')).body.find((d) => d.company === 'Bluepine Energy');
     assert.match(blue.no.join(' '), /accepted an offer/);
   }

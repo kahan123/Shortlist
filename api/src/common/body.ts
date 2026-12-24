@@ -1,5 +1,5 @@
 import { BadRequestException, type PipeTransform } from '@nestjs/common';
-import type { z, ZodType } from 'zod';
+import type { ZodType } from 'zod';
 
 /** Checks what was sent against a description of it, and says in words what is wrong. */
 export class Checked<T> implements PipeTransform<unknown, T> {
@@ -11,4 +11,4 @@ export class Checked<T> implements PipeTransform<unknown, T> {
     throw new BadRequestException(first.message.startsWith('Invalid') || first.message.startsWith('Expected') ? `Check “${first.path.join('.') || 'the form'}”.` : first.message);
   }
 }
-export const checked = <S extends ZodType>(schema: S) => new Checked<z.infer<S>>(schema);
+export const checked = <T>(schema: ZodType<T>) => new Checked<T>(schema);

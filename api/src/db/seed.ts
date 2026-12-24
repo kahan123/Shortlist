@@ -10,7 +10,7 @@ import { PAPER } from './questions';
 const DAY = 86_400_000;
 const at = (days: number, hour?: number) => {
   const d = new Date(Date.now() + days * DAY);
-  if (hour !== undefined) d.setUTCHours(hour - 5, 30, 0, 0); // India is five and a half hours ahead
+  if (hour !== undefined) d.setUTCHours(hour - 6, 30, 0, 0); // India is five and a half hours ahead
   return d.toISOString();
 };
 const FIRST = ['Aarohi', 'Vihaan', 'Diya', 'Kabir', 'Ishita', 'Reyansh', 'Anaya', 'Arjun', 'Saanvi', 'Dhruv', 'Myra', 'Yash', 'Kiara', 'Harsh', 'Riya', 'Parth', 'Tara', 'Nikhil', 'Pooja', 'Rohan', 'Sneha', 'Jay', 'Kavya', 'Manav', 'Nisha', 'Om', 'Priya', 'Rahul', 'Sara', 'Tejas', 'Urvi', 'Veer'];
@@ -77,14 +77,15 @@ export async function makeDemo(db: Db) {
   });
   const drives = [
     drive('Nimbus Labs', 'Full stack developer', 8.5, { apply_by: at(4, 18), min_cgpa: 7, skills: ['React', 'Node.js', 'PostgreSQL'], about: 'You join the team that shows a hospital which bed is free right now. You work on both sides: screens the nurses look at all night, and the server that must never be wrong.\n\nIn the first three months you fix real bugs with someone next to you. After that you own a part.' }),
-    drive('Tarang Pay', 'Backend engineer', 12, { apply_by: at(-3, 18), min_cgpa: 7.5, place: 'Mumbai', skills: ['Node.js', 'PostgreSQL', 'Redis'], about: 'Payments that are right the first time. You write the services that move money and the tests that prove it.' }),
-    drive('Quillstack', 'Product engineer', 16, { apply_by: at(-6, 18), min_cgpa: 7, place: 'Remote', skills: ['TypeScript', 'React'], about: 'A small team, so you talk to customers, design the thing and build it.' }),
+    drive('Tarang Pay', 'Backend engineer', 18, { apply_by: at(-3, 18), min_cgpa: 7.5, place: 'Mumbai', skills: ['Node.js', 'PostgreSQL', 'Redis'], about: 'Payments that are right the first time. You write the services that move money and the tests that prove it.' }),
+    drive('Quillstack', 'Product engineer', 9.5, { apply_by: at(-6, 18), min_cgpa: 7, place: 'Remote', skills: ['TypeScript', 'React'], about: 'A small team, so you talk to customers, design the thing and build it.' }),
     drive('Saffron Retail', 'Data analyst', 6.5, { apply_by: at(-9, 18), min_cgpa: 6, branches: [...TECH, 'Electronics'], skills: ['SQL', 'Power BI'], about: 'Find out why mangoes sell on Tuesdays.' }),
     drive('Orbit Chips', 'VLSI trainee', 9, { branches: ['Electronics', 'Electrical'], skills: ['Verilog'], place: 'Bengaluru', apply_by: at(9, 18), about: 'Six months of training, then your first block on real silicon.' }),
     drive('Kestrel Motors', 'Design engineer', 5.8, { branches: ['Mechanical', 'Electrical'], min_cgpa: 6, max_backlogs: 1, place: 'Rajkot', apply_by: at(8, 18), skills: ['SolidWorks'], about: 'Battery trays, brackets and everything that has to survive Indian roads.' }),
     drive('Meridian Build', 'Site planner', 5.2, { branches: ['Civil'], min_cgpa: 6, place: 'Vadodara', apply_by: at(11, 18), skills: ['AutoCAD', 'Revit'], about: 'You plan the week so that concrete, people and cranes arrive in the right order.' }),
     drive('Bluepine Energy', 'Summer internship, monitoring', 3, { kind: 'internship', branches: [...TECH, 'Electrical'], min_cgpa: 6, max_backlogs: 2, apply_by: at(13, 18), skills: ['Python'], about: 'Eight weeks on the screens that tell a factory when a panel is dirty.' }),
     drive('Nimbus Labs', 'QA engineer', 6, { status: 'pending', apply_by: at(12, 18), min_cgpa: 6.5, skills: ['JavaScript'], about: 'Break it before a hospital does.' }),
+    drive('Nimbus Labs', 'Support engineer', 5.5, { status: 'closed', apply_by: at(-32, 18), min_cgpa: 6, skills: ['SQL'], about: 'The first person a hospital talks to when something looks wrong.' }),
   ];
   const [nimbus, tarang, quill, saffron] = drives;
 
@@ -101,15 +102,20 @@ export async function makeDemo(db: Db) {
 
   // Nimbus: the test is running today. Tarang: interviews. Quillstack: an offer. Saffron: finished.
   const mineNimbus = add(nimbus, me.student, ['applied', 'test'], 3);
-  const nimbusPeople = fits(nimbus).slice(0, 26).map((s, i) => add(nimbus, s.user_id, i < 20 ? ['applied', 'test'] : ['applied'], 4));
+  const nimbusPeople = fits(nimbus).map((s, i) => add(nimbus, s.user_id, i < 14 ? ['applied', 'test'] : ['applied'], 4));
   const mineTarang = add(tarang, me.student, ['applied', 'test', 'interview'], 8);
   const tarangPeople = fits(tarang).slice(0, 14).map((s, i) => add(tarang, s.user_id, i < 5 ? ['applied', 'test', 'interview'] : ['applied', 'test', 'rejected'], 9));
   const mineQuill = add(quill, me.student, ['applied', 'interview', 'offer'], 14);
   fits(quill).slice(0, 9).forEach((s) => add(quill, s.user_id, ['applied', 'rejected'], 14));
   const hired: any[] = [];
-  fits(saffron).slice(8, 26).forEach((s, i) => { const a = add(saffron, s.user_id, i < 7 ? ['applied', 'interview', 'offer', 'hired'] : ['applied', 'rejected'], 20); if (i < 7) hired.push([a, saffron, 6.5]); });
+  // Somebody who is placed doesn't apply for a little more, so the hired ones are people Nimbus doesn't look for.
+  const others = fits(saffron).filter((s) => !fits(nimbus).includes(s));
+  const support = drives[9];
+  others.slice(0, 6).forEach((s) => hired.push([add(saffron, s.user_id, ['applied', 'interview', 'offer', 'hired'], 20), saffron, 6.5]));
+  others.slice(6, 8).forEach((s) => hired.push([add(support, s.user_id, ['applied', 'interview', 'offer', 'hired'], 36), support, 5.5]));
+  fits(saffron).filter((s) => !others.slice(0, 8).includes(s)).slice(0, 11).forEach((s, i) => add(i < 7 ? saffron : support, s.user_id, i % 3 ? ['applied', 'rejected'] : ['applied', 'interview', 'rejected'], 28));
   for (const [d, n] of [[drives[4], 3], [drives[5], 4], [drives[6], 3]] as const) fits(d).slice(0, n).forEach((s) => hired.push([add(d, s.user_id, ['applied', 'interview', 'offer', 'hired'], 24), d, d.ctc]));
-  fits(drives[7]).slice(10, 24).forEach((s) => add(drives[7], s.user_id, ['applied'], 2));
+  fits(drives[7]).filter((s) => !hired.some(([a]) => a.student_id === s.user_id)).slice(10, 24).forEach((s) => add(drives[7], s.user_id, ['applied'], 2));
 
   const test = randomUUID();
   const tarangTest = randomUUID();
@@ -129,7 +135,7 @@ export async function makeDemo(db: Db) {
   };
   const skillOf = (id: string) => Math.min(0.96, 0.3 + (facts.get(id)!.cgpa - 5.8) * 0.17);
   const attempts = [
-    ...nimbusPeople.filter((a) => a.stage === 'test').slice(0, 15).map((a) => sat(test, a.student_id, skillOf(a.student_id), 0.1)),
+    ...nimbusPeople.filter((a) => a.stage === 'test').slice(0, 12).map((a) => sat(test, a.student_id, skillOf(a.student_id), 0.1)),
     ...tarangPeople.map((a) => sat(tarangTest, a.student_id, a.stage === 'interview' ? 0.88 : 0.45, 6)),
     sat(tarangTest, me.student, 0.86, 6),
   ];
